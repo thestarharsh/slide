@@ -23,26 +23,29 @@ export const onBoardUser = async () => {
                 const today = new Date();
                 const expiresAt = found.integrations[0]?.expiresAt;
                 const timeLeft = expiresAt ? expiresAt.getTime() - today.getTime() : 0;
-
                 const days = Math.round(timeLeft / (1000 * 3600 * 24));
+
                 if (days < 5) {
-                    console.log("Refreshing token for", user?.id);
-                    const refresh = await refreshToken(found?.integrations[0]?.token);
+                    try {
+                        console.log("Refreshing token for", user?.id);
+                        const refresh = await refreshToken(found?.integrations[0]?.token);
 
-                    const today = new Date();
-                    const expiryDate = today.setDate(today.getDate() + 60);
+                        const today = new Date();
+                        const expiryDate = today.setDate(today.getDate() + 60);
 
-                    const updateToken = await updateIntegration(
-                        refresh.refreshToken,
-                        new Date(expiryDate),
-                        found.integrations[0].id,
-                    );
+                        const updateToken = await updateIntegration(
+                            refresh.refreshToken,
+                            new Date(expiryDate),
+                            found.integrations[0].id,
+                        );
 
-                    if (!updateToken) {
-                        console.log("Token update failed");
+                        if (!updateToken) console.log("Token update failed");
+                    } catch (refreshError) {
+                        console.log("Token refresh failed, skipping:", refreshError);
                     }
                 }
             }
+
             return {
                 status: 200,
                 data: {
